@@ -1,7 +1,9 @@
 import pytest
 
 from stemsplit import config
-from stemsplit.validation import ValidationError, validate_name, validate_size
+from stemsplit.audio_io import write_stem
+from stemsplit.demo_audio import make_demo_song
+from stemsplit.validation import ValidationError, sniff, validate_file, validate_name, validate_size
 
 def refusal(check, *args):
     with pytest.raises(ValidationError) as caught:
@@ -25,3 +27,23 @@ def test_one_byte_too_many_refused():
 
 def test_an_empty_file_refused():
     assert refusal(validate_size, 0) == "empty"
+
+@pytest.mark.parametrize("header, expected", [
+    (b"RIFF\x24\x00\x00\x00WAVE", ".wav"),
+    (b"RIFF\x24\x00\x00\x00AVI ", None),  # a video: same start, different type
+    (b"ID3\x04\x00\x00\x00\x00\x00\x00\x00\x00", ".mp3"),
+    (b"\xff\xfb\x90\x00", ".mp3"),
+    (b"\xff\xd8\xff\xe0", None),  # a JPEG photo
+    (b"", None),
+])
+
+def test_the_real_type_is_recognised(header, expected):
+    assert sniff(header) == expected
+
+def test_a_real_wav_is_accepted(tmp_path):
+    write_stem(tmp_path / "song.wav", make_demo_song(1.0), 44_100)
+    validate_file(tmp_path / "song.wav")
+
+def test_a_renamed_file_is_refused(tmp_path):
+    write_stem(tmp_path / "song.mp3", make_demo_song(1.0), 44_100)  # a WAV called .mp3
+    assert refusal(validate_file, tmp_path / "song.mp3") == "disguised"
