@@ -1,0 +1,21 @@
+# Python
+.venv/
+.venv-ci/
+__pycache__/
+*.egg-info/
+build/
+# Made by tests and builds
+.pytest_cache/
+.coverage
+reports/
+dist/
+build-info.txt
+# Audio and experiments
+*.wav
+*.mp3
+stems/
+scratch.py
+# Secrets
+.env
+*.key
+*.pem
