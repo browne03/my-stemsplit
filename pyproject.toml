@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "stemsplit"
+description = "Splits a song into vocals, drums, bass and other."
+requires-python = ">=3.12"
+dynamic = ["version"]
+dependencies = ["numpy>=2", "scipy>=1.14", "soundfile>=0.12"]
+[tool.setuptools.dynamic]
+version = { attr = "stemsplit.__version__" }
+[tool.setuptools.packages.find]
+where = ["src"]
