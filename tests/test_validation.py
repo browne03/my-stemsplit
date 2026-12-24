@@ -3,7 +3,14 @@ import pytest
 from stemsplit import config
 from stemsplit.audio_io import write_stem
 from stemsplit.demo_audio import make_demo_song
-from stemsplit.validation import ValidationError, sniff, validate_file, validate_name, validate_size
+from stemsplit.validation import (
+    ValidationError,
+    sniff,
+    validate_audio,
+    validate_file,
+    validate_name,
+    validate_size,
+)
 
 def refusal(check, *args):
     with pytest.raises(ValidationError) as caught:
@@ -47,3 +54,26 @@ def test_a_real_wav_is_accepted(tmp_path):
 def test_a_renamed_file_is_refused(tmp_path):
     write_stem(tmp_path / "song.mp3", make_demo_song(1.0), 44_100)  # a WAV called .mp3
     assert refusal(validate_file, tmp_path / "song.mp3") == "disguised"
+
+@pytest.mark.parametrize("channels, samples, sample_rate", [
+    (1, 44_100, 44_100),             
+    (2, 600 * 44_100, 44_100),       
+    (2, 8_000, 8_000),               
+    (2, 192_000, 192_000),           
+])
+
+def test_audio_at_the_limits_is_accepted(channels, samples, sample_rate):
+    validate_audio(channels, samples, sample_rate)
+
+@pytest.mark.parametrize("channels, samples, sample_rate, code", [
+    (0, 44_100, 44_100, "channels"),
+    (3, 44_100, 44_100, "channels"),
+    (2, 44_099, 44_100, "too_short"),
+    (2, 600 * 44_100 + 1, 44_100, "too_long"),
+    (2, config.MAX_SAMPLES + 1, 192_000, "too_long"),  # under 10 minutes, but too much memory
+    (2, 44_100, 7_999, "sample_rate"),
+    (2, 400_000, 192_001, "sample_rate"),
+])
+
+def test_audio_past_the_limits_is_refused(channels, samples, sample_rate, code):
+    assert refusal(validate_audio, channels, samples, sample_rate) == code

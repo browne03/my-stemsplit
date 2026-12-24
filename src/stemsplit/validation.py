@@ -36,3 +36,13 @@ def validate_file(path):
         header = file.read(12)
     if sniff(header) != extension:
         raise ValidationError("disguised", f"This isn't really {extension[1:].upper()} audio.")
+
+def validate_audio(channels, samples, sample_rate):
+    if channels not in (1, 2):
+        raise ValidationError("channels", "Only mono and stereo songs can be split.")
+    if not config.MIN_SAMPLE_RATE <= sample_rate <= config.MAX_SAMPLE_RATE:
+        raise ValidationError("sample_rate", f"A sample rate of {sample_rate} Hz isn't supported.")
+    if samples < config.MIN_SECONDS * sample_rate:
+        raise ValidationError("too_short", f"Songs must last at least {config.MIN_SECONDS:g} second.")
+    if samples > config.MAX_SECONDS * sample_rate or samples > config.MAX_SAMPLES:
+        raise ValidationError("too_long", f"Songs can be up to {config.MAX_SECONDS / 60:g} minutes long.")
