@@ -29,7 +29,7 @@ def test_silence_never_reaches_the_model(models):
     assert not any(stem.any() for stem in ai.separate(silence, 44_100).values())
     assert models == []
     assert "silent" in ai.warnings_for(silence)[0]
-    
+
 def test_without_the_ai_libraries_the_message_says_what_to_do(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "audio_separator.separator", None)  # now it can't be imported
     with pytest.raises(ValidationError, match="requirements-app.txt"):

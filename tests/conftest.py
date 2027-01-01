@@ -8,11 +8,11 @@ class FakeModel:
     def __init__(self, folder):
         self.folder = folder
 
-    def seperate(self, path, names):
+    def separate(self, path, names):
         song, self.sample_rate = read_audio(path)
-        self.channels, self.peak - song.shape[0], np.abs(song).max()
+        self.channels, self.peak = song.shape[0], np.abs(song).max()
         for name in names.values():
-            write_stem(self.folder / f"(name).wav", song / 5, self.sample_rate)
+            write_stem(self.folder / f"{name}.wav", song / 5, self.sample_rate)
 
 @pytest.fixture(autouse=True)
 def models(monkeypatch):
