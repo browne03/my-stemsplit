@@ -19,3 +19,5 @@ scratch.py
 .env
 *.key
 *.pem
+# The AI model
+models/
